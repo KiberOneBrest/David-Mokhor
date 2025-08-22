@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plushy — магазин мягких игрушек</title>
+  <meta name="description" content="Интернет‑магазин мягких игрушек: мишки, зайки, котики. Быстрый заказ через Telegram‑бота." />
+  <style>
+    /* ========== БАЗОВЫЕ СТИЛИ (светло-зелёная палитра) ========== */
+    :root{
+      --bg: #f0fbf6;           /* очень светлый зелёный фон */
+      --panel: #e6fff4;        /* светлая панель */
+      --muted: #065f46;        /* тёмно-зелёный для вспомогательного текста */
+      --text: #0f5132;         /* основной текст тёмно-зелёный */
+      --brand: #34d399;        /* зелёный */
+      --brand-2: #86efac;      /* светлый зелёный */
+      --ok: #10b981;           /* emerald */
+      --danger: #dc2626;       /* red */
+      --shadow: 0 8px 24px rgba(15,23,42,.06);
+      --radius: 14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--text); background: linear-gradient(180deg, var(--bg), #e9fff2 80%);
+      line-height:1.45;
+    }
+    a{color:inherit; text-decoration:none}
+    img{max-width:100%; display:block}
+    .container{width:min(1200px, 94%); margin-inline:auto}
+
+    /* HEADER */
+    header{position:sticky; top:0; z-index:40; backdrop-filter: blur(6px); background: rgba(230,255,244,.9); border-bottom:1px solid rgba(15,23,42,.03)}
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:.75rem 0}
+    .brand{display:flex; gap:.6rem; align-items:center; font-weight:800; letter-spacing:.3px}
+    .brand .logo{width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg, var(--brand), var(--brand-2)); display:grid; place-items:center; box-shadow: var(--shadow)}
+    .brand .logo b{font-size:18px}
+    .navlinks{display:flex; gap:.4rem; align-items:center; flex-wrap:wrap}
+    .navlinks a{padding:.5rem .9rem; border-radius:999px; color:var(--text)}
+    .navlinks a:hover{background:rgba(15,65,47,.06);}
+    .cartBtn{position:relative}
+    .cartCount{position:absolute; top:-7px; right:-7px; background: var(--danger); color:#fff; font-weight:700; font-size:.72rem; line-height:1; border-radius:999px; padding:.25rem .38rem; min-width:1.2rem; text-align:center}
+
+    /* HERO */
+    .hero{display:grid; grid-template-columns: 1.1fr .9fr; gap:1.8rem; padding:2.6rem 0 1.6rem}
+    .hero h1{font-size: clamp(30px, 4.6vw, 48px); line-height:1.06; margin:0 0 .6rem}
+    .hero p{margin:0 0 1rem; color:var(--muted)}
+    .hero .cta{display:flex; gap:.6rem; flex-wrap:wrap}
+    .btn{border:0; background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#fff; padding:.75rem 1.05rem; border-radius:999px; font-weight:700; cursor:pointer; box-shadow: var(--shadow)}
+    .btn.secondary{background:transparent; border:1px solid rgba(15,23,42,.06); color:var(--text)}
+    .card{background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); border:1px solid rgba(15,23,42,.03)}
+
+    .heroImg{aspect-ratio: 1/1; border-radius: var(--radius); overflow:hidden; position:relative}
+
+    /* SECTIONS */
+    section{padding:2rem 0}
+    h2{font-size: clamp(20px, 3vw, 30px); margin:0 0 .8rem}
+    .muted{color:var(--muted)}
+
+    .grid{display:grid; grid-template-columns: repeat(12, 1fr); gap:1rem}
+    .col-3{grid-column: span 3}
+    .col-4{grid-column: span 4}
+    .col-6{grid-column: span 6}
+    @media (max-width:1000px){ .hero{grid-template-columns:1fr;}.col-3{grid-column: span 6}.col-4{grid-column: span 6}.col-6{grid-column: span 12} }
+    @media (max-width:640px){ .col-3,.col-4,.col-6{grid-column: span 12} }
+
+    .product{display:flex; flex-direction:column; gap:.6rem; padding:.8rem}
+    .product .pic{aspect-ratio:1/1; border-radius: 12px; overflow:hidden; background:#f0fff8}
+    .product h3{margin:.15rem 0 0; font-size:1.05rem}
+
+    .price{font-weight:800}
+    .actions{display:flex; gap:.5rem}
+    .qty{display:flex; align-items:center; gap:.3rem; border:1px solid rgba(15,23,42,.06); border-radius:999px; padding:.3rem .5rem}
+    .qty button{background:transparent; color:var(--text); border:0; font-weight:900; cursor:pointer}
+
+    /* CART */
+    .cart{position:fixed; right:1rem; bottom:1rem; width:min(420px, 92%); z-index:50}
+    .cart .panel{padding:1rem; border-radius: var(--radius)}
+    .cart h4{margin:.2rem 0 1rem}
+    .cartList{display:flex; flex-direction:column; gap:.6rem; max-height:45vh; overflow:auto}
+    .cartItem{display:grid; grid-template-columns: 64px 1fr auto; gap:.7rem; align-items:center; background: rgba(15,65,47,.02); border:1px solid rgba(15,23,42,.03); padding:.5rem .6rem; border-radius:12px}
+    .cartItem .thumb{width:64px; height:64px; border-radius:10px; overflow:hidden}
+    .cartItem .name{font-weight:700}
+    .cartItem .remove{background:transparent; border:0; color:var(--danger); cursor:pointer}
+    .cartFooter{display:flex; justify-content:space-between; align-items:center; margin-top:.8rem}
+
+    /* FORM */
+    .form{display:grid; gap:.7rem}
+    .form input,.form textarea, .form select{
+      background:#ffffff; border:1px solid rgba(15,23,42,.05); color:var(--text); border-radius:10px; padding:.7rem .8rem; width:100%
+    }
+    .form small{color:var(--muted)}
+
+    footer{padding:1.6rem 0; color:var(--muted); border-top:1px solid rgba(15,23,42,.03)}
+
+    .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:1rem; background:#e6fff4; color:var(--text); border:1px solid rgba(15,23,42,.06); padding:.7rem 1rem; border-radius:10px; z-index:60; display:none}
+    .tag{display:inline-block; font-size:.75rem; opacity:.9; border-radius:999px; padding:.15rem .5rem}
+    .hint{font-size:.9rem; color:var(--muted)}
+    .note{background: rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.18); padding:.6rem .75rem; border-radius:10px}
+  </style>
+</head>
+<body>
+  <!--
+    ===================== ИНСТРУКЦИИ ПО TELEGRAM =====================
+
+    ВАЖНО: при тестировании учтите возможные причины, по которым "не работает":
+      1) Содержимое файла могло быть обрезано (так было ранее) — в этой версии всё восстановлено.
+      2) Если при отправке заказа в Telegram появляется ошибка — откройте консоль браузера (F12 → Console) и пришлите текст ошибки.
+      3) Клиентская отправка (fetch к api.telegram.org) обычно работает, но некоторые браузеры/среды/локальные файлы могут блокироваться CORS или другими политиками.
+         В продакшене рекомендуется отправлять запрос через серверный прокси, чтобы не хранить токен в клиенте.
+
+    Шаги для работы отправки:
+      • Создайте бота у @BotFather и вставьте токен в переменную BOT_TOKEN ниже.
+      • Узнайте chat_id: отправьте сообщение боту и введите в браузере
+        https://api.telegram.org/bot<TOKEN>/getUpdates — найдите chat.id
+      • Вставьте BOT_TOKEN и CHAT_ID в секцию CONFIG и перезапустите страницу.
+  -->
+
+  <header>
+    <div class="container nav">
+      <a href="#home" class="brand" data-nav>
+        <span class="logo"><b>🧸</b></span>
+        <span>Plushy</span>
+      </a>
+      <nav class="navlinks">
+        <a href="#home" data-nav>Главная</a>
+        <a href="#catalog" data-nav>Каталог товаров</a>
+        <a href="#order" data-nav>Заказ</a>
+        <a href="#about" data-nav>О нас</a>
+        <a href="#cart" class="cartBtn" data-nav>
+          🛒 Корзина <span class="cartCount" id="cart-count">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <div>
+        <h1>Мягкие игрушки, которые хочется обнимать</h1>
+        <p class="muted">Нежные мишки, зайки и котики из гипоаллергенных материалов. Доставка по всей стране.</p>
+        <div class="cta">
+          <a href="#catalog" class="btn" data-nav>Смотреть каталог</a>
+          <a href="#order" class="btn secondary" data-nav>Оформить заказ</a>
+        </div>
+        <div style="margin-top:1rem" class="hint">Оплата при получении · 14 дней на обмен/возврат</div>
+      </div>
+      <div class="card heroImg">
+        <img alt="Мягкие игрушки" src="https://images.unsplash.com/photo-1595514532006-6adcc4e937be?q=80&w=1200&auto=format&fit=crop" />
+      </div>
+    </section>
+
+    <section id="catalog">
+      <h2>Каталог товаров</h2>
+      <p class="muted">Нажмите «в корзину», чтобы добавить товар. Количество можно менять позже.</p>
+      <div class="grid" id="catalog-grid"></div>
+    </section>
+
+    <section id="order">
+      <h2>Оформление заказа</h2>
+      <p class="muted">Заполните контакты и адрес. Заказ отправится в Telegram‑бота, мы подтвердим детали.</p>
+      <div class="grid">
+        <div class="col-6">
+          <div class="card" style="padding:1rem">
+            <form id="order-form" class="form">
+              <label>Имя и фамилия
+                <input required name="name" placeholder="Например, Анна Ковалёва" />
+              </label>
+              <label>Телефон
+                <input required name="phone" placeholder="+48 600 000 000" />
+              </label>
+              <label>Город и адрес доставки
+                <textarea required name="address" rows="3" placeholder="Индекс, город, улица, дом, квартира"></textarea>
+              </label>
+              <label>Способ доставки
+                <select name="delivery">
+                  <option>Курьер</option>
+                  <option>Почта</option>
+                  <option>Пакомат</option>
+                </select>
+              </label>
+              <label>Ник в Telegram (необязательно)
+                <input name="tg" placeholder="@username" />
+              </label>
+              <small>Отправляя форму, вы соглашаетесь с обработкой персональных данных для оформления заказа.</small>
+              <button type="submit" class="btn">Отправить заказ в Telegram</button>
+            </form>
+            <div id="order-note" class="note" style="display:none; margin-top:.8rem"></div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="card" style="padding:1rem">
+            <h3>Ваш заказ</h3>
+            <div class="cartList" id="order-preview"></div>
+            <div class="cartFooter">
+              <div>Итого: <b id="order-total">0 ₽</b></div>
+              <a href="#catalog" data-nav class="btn secondary">Добавить товары</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <h2>О нас</h2>
+      <div class="grid">
+        <div class="col-6">
+          <div class="card" style="padding:1rem">
+            <p>Мы — команда Plushy. Уже 5 лет создаем мягкие игрушки, которые дарят тепло и радость. Все материалы сертифицированы, подходят детям с 3 лет. Каждый заказ тщательно упаковываем — игрушки приезжают в идеальном состоянии.</p>
+            <p>Есть опт и корпоративные подарки.</p>
+            <div class="hint">Часы работы: Пн–Сб 9:00–20:00 · Email: hello@plushy.shop</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="card" style="padding:1rem">
+            <h3>Почему нас выбирают</h3>
+            <ul>
+              <li>Гипоаллергенный плюш и безопасные красители</li>
+              <li>Быстрая доставка и обмен без вопросов</li>
+              <li>Подарочная упаковка и открытка бесплатно</li>
+              <li>Поддержка в Telegram</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cart" id="cart">
+    <div class="panel card">
+      <h4>Корзина</h4>
+      <div id="cart-list" class="cartList"></div>
+      <div class="cartFooter">
+        <div>Итого: <b id="cart-total">0 ₽</b></div>
+        <a href="#order" class="btn" data-nav>Перейти к заказу</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Plushy — магазин мягких игрушек</div>
+  </footer>
+
+  <script>
+    /******************* CONFIG: TELEGRAM BOT ************************/
+    // ВАЖНО: вставьте сюда токен и chat_id для тестирования.
+    // Для безопасности в продакшене НЕ храните токен в клиентском коде.
+    const BOT_TOKEN = "PASTE_TELEGRAM_BOT_TOKEN"; // пример: 1234567890:ABCdef...
+    const CHAT_ID = "PASTE_CHAT_ID";              // ваш numeric chat_id или канал -100xxxxxxxxxx
+
+    /******************* ДАННЫЕ ТОВАРОВ ******************************/
+    const PRODUCTS = [
+      {id: 'bear-40', name: 'Мишка «Классик» 40 см', price: 2490, img: 'https://images.unsplash.com/photo-1533854406913-1b0b0aa7b2a2?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'bunny-35', name: 'Зайка «Морковка» 35 см', price: 1990, img: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'cat-30', name: 'Котик «Соня» 30 см', price: 1790, img: 'https://images.unsplash.com/photo-1654624384500-8c1c9bce7ab2?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'bear-80', name: 'Гигантский мишка 80 см', price: 5990, img: 'https://images.unsplash.com/photo-1567085671233-9ca0d8fbd05c?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'unicorn-45', name: 'Единорожка 45 см', price: 2890, img: 'https://images.unsplash.com/photo-1605901309584-818e25960a8f?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'panda-35', name: 'Панда 35 см', price: 2290, img: 'https://images.unsplash.com/photo-1601758064134-0c3ce9a014d1?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'duck-25', name: 'Утёнок 25 см', price: 1290, img: 'https://images.unsplash.com/photo-1606972044406-a8cf3df8b14c?q=80&w=1200&auto=format&fit=crop'},
+      {id: 'fox-30', name: 'Лисёнок 30 см', price: 1890, img: 'https://images.unsplash.com/photo-1536148935331-408321065b18?q=80&w=1200&auto=format&fit=crop'}
+    ];
+
+    /******************* УТИЛИТЫ ******************************/
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+    const fmt = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
+
+    /******************* КАТАЛОГ ******************************/
+    function renderCatalog(){
+      const grid = $('#catalog-grid');
+      grid.innerHTML = '';
+      PRODUCTS.forEach(p=>{
+        const el = document.createElement('div');
+        el.className = 'product card col-3';
+        el.innerHTML = `\n          <div class="pic"><img alt="${p.name}" src="${p.img}"></div>\n          <h3>${p.name}</h3>\n          <div class="muted">Плюш • экологичные наполнители</div>\n          <div class="actions" style="justify-content:space-between; align-items:center">\n            <span class="price">${fmt(p.price)}</span>\n            <button class="btn" data-add="${p.id}">В корзину</button>\n          </div>\n        `;
+        grid.appendChild(el);
+      });
+    }
+
+    /******************* КОРЗИНА ******************************/
+    const CART_KEY = 'plushy_cart_v1';
+    let cart = load(CART_KEY, {}); // {id: qty}
+
+    function addToCart(id, qty=1){ cart[id] = (cart[id]||0) + qty; if(cart[id] <= 0) delete cart[id]; save(CART_KEY, cart); drawCart(); toast('Добавлено в корзину'); }
+    function removeFromCart(id){ delete cart[id]; save(CART_KEY, cart); drawCart(); }
+    function setQty(id, qty){ if(qty<=0) delete cart[id]; else cart[id]=qty; save(CART_KEY, cart); drawCart(); }
+
+    function cartItems(){
+      return Object.entries(cart).map(([id,qty])=>{
+        const p = PRODUCTS.find(x=>x.id===id);
+        return { ...p, qty, sum: p.price*qty };
+      });
+    }
+
+    function cartTotal(){ return cartItems().reduce((s,i)=>s+i.sum,0); }
+
+    function drawCart(){
+      const list = $('#cart-list');
+      const count = Object.values(cart).reduce((a,b)=>a+b,0);
+      $('#cart-count').textContent = count;
+      list.innerHTML = '';
+
+      cartItems().forEach(it=>{
+        const row = document.createElement('div');
+        row.className = 'cartItem';
+        row.innerHTML = `\n          <div class="thumb"><img src="${it.img}" alt="${it.name}"></div>\n          <div>\n            <div class="name">${it.name}</div>\n            <div class="muted">${fmt(it.price)} · x \n              <span class="qty">\n                <button data-dec="${it.id}">−</button>\n                <b>${it.qty}</b>\n                <button data-inc="${it.id}">+</button>\n              </span>\n            </div>\n          </div>\n          <div style="text-align:right">\n            <div><b>${fmt(it.sum)}</b></div>\n            <button class="remove" data-del="${it.id}">удалить</button>\n          </div>\n        `;
+        list.appendChild(row);
+      });
+
+      $('#cart-total').textContent = fmt(cartTotal());
+      drawOrderPreview();
+    }
+
+    function drawOrderPreview(){
+      const list = $('#order-preview');
+      list.innerHTML = '';
+      cartItems().forEach(it=>{
+        const row = document.createElement('div');
+        row.className = 'cartItem';
+        row.innerHTML = `\n          <div class="thumb"><img src="${it.img}" alt="${it.name}"></div>\n          <div>\n            <div class="name">${it.name}</div>\n            <div class="muted">${fmt(it.price)} · x ${it.qty}</div>\n          </div>\n          <div><b>${fmt(it.sum)}</b></div>\n        `;
+        list.appendChild(row);
+      });
+      $('#order-total').textContent = fmt(cartTotal());
+    }
+
+    /******************* NAV SPA-ПОВЕДЕНИЕ ******************************/
+    function setupNav(){
+      $$('[data-nav]').forEach(a=>{
+        a.addEventListener('click', (e)=>{
+          if(a.hash){
+            e.preventDefault();
+            document.querySelector(a.hash)?.scrollIntoView({behavior:'smooth', block:'start'});
+            history.pushState(null, '', a.hash);
+          }
+        })
+      })
+      if(location.hash){ setTimeout(()=>{ document.querySelector(location.hash)?.scrollIntoView({behavior:'smooth'}) }, 100) }
+    }
+
+    /******************* ФОРМА И TELEGRAM ******************************/
+    async function sendOrder(message){
+      if(!BOT_TOKEN || BOT_TOKEN.includes('PASTE_') || !CHAT_ID || CHAT_ID.includes('PASTE_')){
+        window.open('https://t.me/', '_blank');
+        throw new Error('BOT_TOKEN/CHAT_ID не заданы. Открыл Telegram как альтернативу.');
+      }
+      const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: CHAT_ID, text: message, parse_mode: 'HTML' })
+      });
+      if(!res.ok){
+        const text = await res.text();
+        throw new Error('Ошибка Telegram API: '+text);
+      }
+      return res.json();
+    }
+
+    function orderText(form, items){
+      const lines = [];
+      lines.push('🧸 <b>Новый заказ Plushy</b>');
+      lines.push('');
+      if(items.length===0){ lines.push('Корзина пуста'); }
+      items.forEach(it=>{
+        lines.push(`• ${it.name} × ${it.qty} — ${fmt(it.sum)}`)
+      })
+      lines.push(`Итого: <b>${fmt(cartTotal())}</b>`);
+      lines.push('');
+      lines.push('<b>Данные покупателя</b>');
+      lines.push(`Имя: ${form.name.value}`);
+      lines.push(`Телефон: ${form.phone.value}`);
+      lines.push(`Адрес: ${form.address.value}`);
+      lines.push(`Доставка: ${form.delivery.value}`);
+      if(form.tg.value) lines.push(`Telegram: ${form.tg.value}`);
+      lines.push('');
+      lines.push(`Заказ со страницы: ${location.href}`);
+      return lines.join('\n');
+    }
+
+    function setupOrderForm(){
+      const form = $('#order-form');
+      form.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        if(cartItems().length===0){ toast('Добавьте товары в корзину'); return; }
+        const msg = orderText(form, cartItems());
+        try{
+          await sendOrder(msg);
+          toast('Заказ отправлен в Telegram ✅');
+          $('#order-note').style.display = 'block';
+          $('#order-note').textContent = 'Спасибо! Мы напишем вам в Telegram или позвоним для подтверждения.';
+          cart = {}; save(CART_KEY, cart); drawCart(); form.reset();
+        }catch(err){
+          console.error(err);
+          toast('Не удалось отправить заказ. Проверьте BOT_TOKEN/CHAT_ID.');
+        }
+      });
+    }
+
+    /******************* ВСПОМОГАТЕЛЬНОЕ ******************************/
+    function toast(text){
+      const t = $('#toast'); t.textContent = text; t.style.display='block';
+      setTimeout(()=>{ t.style.display='none' }, 2600);
+    }
+
+    /******************* ИНИЦИАЛИЗАЦИЯ ******************************/
+    function init(){
+      $('#year').textContent = new Date().getFullYear();
+      renderCatalog();
+      drawCart();
+      setupNav();
+      setupOrderForm();
+
+      document.body.addEventListener('click', (e)=>{
+        const inc = e.target.closest('[data-inc]');
+        const dec = e.target.closest('[data-dec]');
+        const del = e.target.closest('[data-del]');
+        const add = e.target.closest('[data-add]');
+        if(inc){ setQty(inc.dataset.inc, (cart[inc.dataset.inc]||0)+1); }
+        if(dec){ setQty(dec.dataset.dec, (cart[dec.dataset.dec]||0)-1); }
+        if(del){ removeFromCart(del.dataset.del); }
+        if(add){ addToCart(add.dataset.add, 1); }
+      });
+    }
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
